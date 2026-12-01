@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://llab-lmis.netlify.app; form-action 'none'; base-uri 'none'" />
+  <title>Class check-in — Learnership Lab</title>
+  <link rel="stylesheet" href="checkin.css" />
+</head>
+<body>
+  <header class="top"><div class="wrap"><p class="brand">LEARNERSHIP<span> Lab</span></p><p class="sub">Class check-in</p></div></header>
+  <main class="wrap">
+    <section class="card" id="form-card">
+      <h1>Check in to class</h1>
+      <p class="lead">Enter the code your facilitator shows in class, your ID number and your surname. Your facilitator confirms every check-in.</p>
+      <div id="error" class="error" role="alert" aria-live="assertive" hidden></div>
+      <form id="checkin-form" novalidate autocomplete="off">
+        <label for="code">Class code</label>
+        <input id="code" name="code" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="6" placeholder="e.g. K7M2QX" />
+        <label for="id">ID number</label>
+        <input id="id" name="id" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="13" placeholder="13 digits" />
+        <label for="surname">Surname</label>
+        <input id="surname" name="surname" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="100" />
+        <div class="notice-label">Privacy notice <span class="ver" id="notice-version"></span></div>
+        <div class="notice" id="privacy-notice" tabindex="0">
+          <p><strong>Who we are.</strong> Learnership Lab (Pty) Ltd, 1 Johanna Street, Florentia, Alberton, 1449. Our Information Officer is Angie Booysen: angie@learnershiplab.co.za, 079 520 0186.</p>
+          <p><strong>What we collect.</strong> The class code, your ID number and your surname, and the time you checked in.</p>
+          <p><strong>Why.</strong> To record that you attended this class. Your facilitator checks each check-in before it counts as attendance. Attendance is reported to the SETA and QCTO as required.</p>
+          <p><strong>Wrong tries.</strong> If details do not match, we do not keep the ID number you typed. Only a scrambled code is kept, for up to one day, to limit repeated guessing.</p>
+          <p><strong>Who receives it.</strong> Service providers who handle it for us: Supabase (database) and Netlify (website hosting). It is also used for reports to the SETA and QCTO.</p>
+          <p><strong>Where it is stored.</strong> On servers in Ireland; some of our providers are outside South Africa.</p>
+          <p><strong>How long we keep it.</strong> A check-in your facilitator has not confirmed is deleted after 30 days. A rejected check-in is deleted 90 days after the decision. A confirmed check-in is kept for 5 years after your training ends.</p>
+          <p><strong>Your rights.</strong> You may ask to see, correct or delete your information (subject to our legal record-keeping duties), and you may complain to the Information Regulator (South Africa), inforegulator.org.za.</p>
+        </div>
+        <label class="consent"><input type="checkbox" id="consent" /> <span>I have read the privacy notice. The details I entered are mine and are correct.</span></label>
+        <button type="submit" id="submit">Check in</button>
+      </form>
+    </section>
+    <section class="card" id="done-card" hidden>
+      <h1>Thank you</h1>
+      <p id="done-message" class="lead"></p>
+      <p class="small">You can close this page. Do not check in for anyone else.</p>
+    </section>
+  </main>
+  <script src="checkin.js"></script>
+</body>
+</html>
