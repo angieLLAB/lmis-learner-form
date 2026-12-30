@@ -33,7 +33,7 @@ const skip = browser ? {} : { skip: "playwright/chromium not available" };
 
 test("page makes no third-party requests, has no console errors, and shows the notice version", skip, async () => {
   const { p, ctx, seen } = await page(ok); assert.deepEqual(seen.external, []); assert.deepEqual(seen.consoleErrors, []);
-  assert.match(await p.textContent("#notice-version"), /ci-v1\.1-2026-12-30/); assert.match(await p.textContent("#privacy-notice"), /Information Officer/); await ctx.close();
+  assert.match(await p.textContent("#notice-version"), /ci-v1\.2-2026-12-30/); assert.match(await p.textContent("#privacy-notice"), /Information Officer/); await ctx.close();
 });
 test("local validation: nothing is sent until code, ID, surname and consent are all right", skip, async () => {
   const { p, ctx, seen } = await page(ok);
@@ -90,7 +90,7 @@ const samePage = (html, js, css) => createHash("sha256").update([
   html.replace(/^.*class="test-banner".*\n/m, "").replace(/<title>.*<\/title>/, "").replace(/connect-src [^;]+;/, ""),
   js.replace(/var CHECKIN_URL = ".*";/, ""), css.replace(/^\.test-banner.*$/m, ""),
 ].map((s) => s.replace(/\r/g, "").trim()).join("\n--\n")).digest("hex");
-const PAGE_FINGERPRINT = "fcc9ce1ae7b3ac986533fc43b3beafc82202ea2b6945f8605169f6215e9b4841";
+const PAGE_FINGERPRINT = "04c97cefa071576bfb9536c65ce4b2d5a3185cfc3c983bb647ee9c01bfa996bd";
 const F = (f) => readFileSync(path.join(pub, f), "utf8");
 test("the LMIS test copy (learnershiplab-lmis, public/checkin-test) is this page apart from the banner, title and service address", () => {
   assert.equal(samePage(F("checkin.html"), F("checkin.js"), F("checkin.css")), PAGE_FINGERPRINT, "change BOTH pages, then pin the new fingerprint in both repositories");

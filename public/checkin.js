@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var CHECKIN_URL = "https://llab-lmis.netlify.app/.netlify/functions/learner-checkin";
-  var NOTICE_VERSION = "ci-v1.1-2026-12-30";            // version label of the privacy notice on this page
+  var NOTICE_VERSION = "ci-v1.2-2026-12-30";            // version label of the privacy notice on this page
   var $ = function (id) { return document.getElementById(id); };
   var MSG = {
     code: "Enter the 6-character code your facilitator shows in class.",
