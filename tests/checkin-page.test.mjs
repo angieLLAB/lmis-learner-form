@@ -7,6 +7,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 const here = path.dirname(fileURLToPath(import.meta.url)); const pub = path.join(here, "..", "public");
 const req = createRequire(import.meta.url);
@@ -26,13 +27,13 @@ async function page(handler, viewport = { width: 375, height: 700 }) {
   await p.goto(base); return { p, ctx, seen };
 }
 const fill = async (p, { code = "k7m2qx", id = "9001015000085", surname = "Nkosi", consent = true } = {}) => { await p.fill("#code", code); await p.fill("#id", id); await p.fill("#surname", surname); if (consent) await p.check("#consent"); };
-const ok = (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, status: "recorded", message: "Thank you. Your facilitator will confirm your attendance." }) });
+const ok = (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, status: "recorded", message: "Thank you. Learnership Lab staff will confirm your attendance." }) });
 const refuse = (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: false, message: "server text that must not be needed" }) });
 const skip = browser ? {} : { skip: "playwright/chromium not available" };
 
 test("page makes no third-party requests, has no console errors, and shows the notice version", skip, async () => {
   const { p, ctx, seen } = await page(ok); assert.deepEqual(seen.external, []); assert.deepEqual(seen.consoleErrors, []);
-  assert.match(await p.textContent("#notice-version"), /ci-v1\.0-2026-12-01/); assert.match(await p.textContent("#privacy-notice"), /Information Officer/); await ctx.close();
+  assert.match(await p.textContent("#notice-version"), /ci-v1\.1-2026-12-30/); assert.match(await p.textContent("#privacy-notice"), /Information Officer/); await ctx.close();
 });
 test("local validation: nothing is sent until code, ID, surname and consent are all right", skip, async () => {
   const { p, ctx, seen } = await page(ok);
@@ -50,7 +51,7 @@ test("typing is cleaned: code upper-cased and limited to 6, ID digits only and l
 test("success: exact request sent, ID number and surname cleared and gone from the page", skip, async () => {
   const { p, ctx, seen } = await page(ok); await fill(p); await p.click("#submit"); await p.waitForSelector("#done-card:not([hidden])");
   assert.equal(seen.calls.length, 1); const c = seen.calls[0]; assert.equal(c.method, "POST"); assert.deepEqual(JSON.parse(c.body), { code: "K7M2QX", idNumber: "9001015000085", surname: "Nkosi" });
-  assert.match(await p.textContent("#done-message"), /facilitator will confirm/); assert.equal(await p.isHidden("#form-card"), true);
+  assert.match(await p.textContent("#done-message"), /staff will confirm/); assert.equal(await p.isHidden("#form-card"), true);
   assert.ok(!(await p.content()).includes("9001015000085") || (await p.inputValue("#id")) === "", "ID number not left in a field");
   assert.equal(await p.inputValue("#id"), ""); assert.equal(await p.inputValue("#surname"), "");
   assert.equal(await p.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length), 0); await ctx.close();
@@ -82,4 +83,23 @@ test("phone layout: no sideways scrolling at 320 px and the button is fully visi
   const { p, ctx } = await page(ok, { width: 320, height: 640 });
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
   await p.locator("#submit").scrollIntoViewIfNeeded(); const b = await p.locator("#submit").boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 320 && b.height >= 40); await ctx.close();
+});
+
+/** The page without the lines that MUST differ between the real page and its test copy (banner, title, address of the service). The same fingerprint is pinned in both repositories. */
+const samePage = (html, js, css) => createHash("sha256").update([
+  html.replace(/^.*class="test-banner".*\n/m, "").replace(/<title>.*<\/title>/, "").replace(/connect-src [^;]+;/, ""),
+  js.replace(/var CHECKIN_URL = ".*";/, ""), css.replace(/^\.test-banner.*$/m, ""),
+].map((s) => s.replace(/\r/g, "").trim()).join("\n--\n")).digest("hex");
+const PAGE_FINGERPRINT = "fcc9ce1ae7b3ac986533fc43b3beafc82202ea2b6945f8605169f6215e9b4841";
+const F = (f) => readFileSync(path.join(pub, f), "utf8");
+test("the LMIS test copy (learnershiplab-lmis, public/checkin-test) is this page apart from the banner, title and service address", () => {
+  assert.equal(samePage(F("checkin.html"), F("checkin.js"), F("checkin.css")), PAGE_FINGERPRINT, "change BOTH pages, then pin the new fingerprint in both repositories");
+});
+test("this is the real page: no test wording, and it calls only the live LMIS service", () => {
+  for (const f of ["checkin.html", "checkin.js", "checkin.css"]) assert.doesNotMatch(F(f), /test-banner|TEST PAGE|deploy-preview|checkin-test/i);
+  assert.ok(F("checkin.js").includes(`var CHECKIN_URL = "${URL_FN}";`)); assert.match(F("checkin.html"), /connect-src https:\/\/llab-lmis\.netlify\.app;/);
+});
+test("no other website can put the page in a frame, at any address it is served from (/checkin.html and /checkin)", () => {
+  const blocks = F("_headers").split(/^(?=\/)/m);
+  for (const p of ["/checkin.html", "/checkin", "/checkin/*"]) { const b = blocks.find((x) => x.split("\n")[0].trim() === p); assert.ok(b, p); assert.match(b, /X-Frame-Options: DENY/); assert.match(b, /frame-ancestors 'none'/); }
 });

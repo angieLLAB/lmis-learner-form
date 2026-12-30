@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var CHECKIN_URL = "https://llab-lmis.netlify.app/.netlify/functions/learner-checkin";
-  var NOTICE_VERSION = "ci-v1.0-2026-12-01";            // version label of the privacy notice on this page
+  var NOTICE_VERSION = "ci-v1.1-2026-12-30";            // version label of the privacy notice on this page
   var $ = function (id) { return document.getElementById(id); };
   var MSG = {
     code: "Enter the 6-character code your facilitator shows in class.",
@@ -35,7 +35,7 @@
       .then(function (r) {
         if (r.status === 200 && r.json && r.json.ok === true) {
           $("id").value = ""; $("surname").value = ""; $("code").value = "";                 // do not leave the ID number on screen or in the form
-          $("done-message").textContent = typeof r.json.message === "string" ? r.json.message : "Your facilitator will confirm your attendance.";
+          $("done-message").textContent = typeof r.json.message === "string" ? r.json.message : "Learnership Lab staff will confirm your attendance.";
           $("form-card").hidden = true; $("done-card").hidden = false; sending = false; return;
         }
         if (r.status === 200) { show(MSG.refused); return done(); }
